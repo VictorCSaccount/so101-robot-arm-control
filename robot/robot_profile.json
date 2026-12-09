@@ -1,0 +1,71 @@
+{
+  "name": "so101-victor",
+  "port": "auto",
+  "baud": 1000000,
+  "protocol": 1.0,
+  "model": "Feetech STS3215 (model number 777)",
+  "read_at": "2026-10-28 16:54",
+  "supply_voltage_v": 8.0,
+  "joints": {
+    "shoulder_pan": {
+      "id": 1,
+      "min_position": 824,
+      "max_position": 3422,
+      "max_torque_limit": 1000,
+      "torque_limit": 1000,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    },
+    "shoulder_lift": {
+      "id": 2,
+      "min_position": 963,
+      "max_position": 3248,
+      "max_torque_limit": 1000,
+      "torque_limit": 1000,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    },
+    "elbow_flex": {
+      "id": 3,
+      "min_position": 916,
+      "max_position": 3022,
+      "max_torque_limit": 1000,
+      "torque_limit": 1000,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    },
+    "wrist_flex": {
+      "id": 4,
+      "min_position": 808,
+      "max_position": 3053,
+      "max_torque_limit": 1000,
+      "torque_limit": 1000,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    },
+    "wrist_roll": {
+      "id": 5,
+      "min_position": 163,
+      "max_position": 3875,
+      "max_torque_limit": 1000,
+      "torque_limit": 1000,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    },
+    "gripper": {
+      "id": 6,
+      "min_position": 1820,
+      "max_position": 3040,
+      "max_torque_limit": 500,
+      "torque_limit": 500,
+      "operating_mode": 0,
+      "max_velocity_limit": 65,
+      "max_acceleration": 254
+    }
+  }
+}
