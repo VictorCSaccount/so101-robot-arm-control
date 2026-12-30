@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\definecolor{utcnred}{RGB}{190,20,30}
+\definecolor{utcngrey}{RGB}{80,80,80}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\emergencystretch=2em
+\captionsetup{font=small,labelfont={bf,color=utcnred}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily Brațul robotic SO-101: model geometric și control serial}\\[0.2cm]
+  {\normalsize Universitatea Tehnică din Cluj-Napoca, proiect de echipă, 2026}
+\end{center}
+
+\section{Scopul proiectului}
+
+Lucrul a pornit de la modelul cinematic al brațului SO-101, un manipulator cu cinci
+grade de libertate de tip 5R, plus un gripper acționat separat. Obiectivul a fost
+controlul brațului în coordonate carteziene --- poziția vârfului și orientarea
+efectorului --- folosind un model geometric propriu, verificat mai întâi într-un mediu
+simulat (MuJoCo) și apoi pe robotul fizic. Documentul de față rezumă parcursul:
+pornind de la modelul geometric direct (MGD) și invers (MGI), prin modelul Simulink
+și simularea MuJoCo, până la calibrarea și testarea pe brațul real.
+
+\section{Modelul cinematic}
+
+Modelul geometric al brațului a fost construit pe parametrii constructivi
+$L_0 \ldots L_9$, cu schema cinematică a lanțului 5R în
+vedere laterală și frontală (Fig.~\ref{fig:schema}).
+
+
+
+\input{fig_schema.tex}
+
+\textbf{MGD.} Lanțul cinematic este descris prin transformări omogene
+$T_{01} \cdots T_{4,ef}$, iar matricea totală $T_{06}$ oferă poziția vârfului
+$\vec{P} = [P_x, P_y, P_z]^T$ și orientarea efectorului.
+
+\textbf{MGI.} Se cunosc poziția dorită $\vec{P}_6 = [P_{6x},P_{6y},P_{6z}]^T$ și
+orientarea dorită $R_{\text{dorit}} = [\vec x_{ef},\vec y_{ef},\vec z_{ef}]$.
+Rezolvarea analitică pornește de la centrul articulației $O_4$, scos din poziția
+vârfului, apoi determină unghiurile pe rând:
+\[
+\vec{P}_4 = \vec{P}_6 - (L_7 + L_9)\,\vec{y}_{ef} + L_8\,\vec{z}_{ef}, \qquad
+q_1 = \operatorname{atan2}\!\big(-P_{4x},\; P_{4y} - L_0\big).
+\]
+$q_1$ rezultă din proiecția în planul orizontal $X_0Y_0$ a punctului $O_4$, care nu
+depinde de $q_4, q_5$ (Fig.~\ref{fig:q1}).
+
+\input{fig_q1.tex}
+
+În planul vertical al brațului se calculează distanțele față de $O_2$ și lungimile
+echivalente:
+\[
+r_4 = \sqrt{P_{4x}^2 + (P_{4y} - L_0)^2} - L_2, \qquad
+h_4 = P_{4z} - (L_1 + L_3),
+\]
+\[
+a_2 = \sqrt{L_4^2 + L_5^2}, \qquad a_3 = L_6, \qquad
+\beta = \operatorname{atan2}(L_4, L_5), \qquad
+\gamma = \operatorname{atan2}(h_4, r_4).
+\]
+Cu teorema cosinusului în triunghiul $O_2O_3O_4$ (configurația cu cotul jos,
+$s_{\theta_3} = -\sqrt{1 - c_{\theta_3}^2}$) se obțin $q_3$ și $q_2$
+(Fig.~\ref{fig:mgi}):
+\[
+c_{\theta_3} = \frac{r_4^2 + h_4^2 - a_2^2 - a_3^2}{2 a_2 a_3}, \qquad
+q_3 = \theta_3 + \beta, \qquad
+q_2 = \gamma - \operatorname{atan2}\!\big(a_3 s_{\theta_3},\; a_2 + a_3 c_{\theta_3}\big) - \beta .
+\]
+Unghiurile de orientare $q_4, q_5$ rezultă din matricea de rotație dorită,
+proiectată în sistemul rotit cu $q_1$, $R_1 = R_z(q_1)^T R_{\text{dorit}}$:
+\[
+q_{234} = \operatorname{atan2}(R_1(3,2), R_1(2,2)), \qquad
+q_5 = \operatorname{atan2}(R_1(1,3), R_1(1,1)), \qquad
+q_4 = q_{234} - q_2 - q_3 .
+\]
+
+\input{fig_mgi.tex}
+
+\noindent\fcolorbox{utcnred}{utcnred!6}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \textbf{\textcolor{utcnred}{Atenție --- semnul invers.}} Modelul geometric
+      folosește o convenție cu sensurile pozitive alese
+      matematic. Motoarele brațului sunt montate în sens invers, așa că fiecare
+      unghi se trimite la servomotor cu semn schimbat:
+      $q_{\text{servo}} = -q_{\text{MGD}}$. Practic, la cuplarea fiecărui motor se
+      pune un minus; fără el, brațul se mișcă în oglindă față de comandă.
+    \end{minipage}}
+
+\textbf{Comportamentul la limită (fără blocaj).} Dacă ținta iese din spațiul de
+lucru sau un unghi depășește limitele mecanice, funcția nu se blochează și nu
+returnează eroare: fiecare unghi este limitat la intervalul admis,
+$q \in [q_{\min}, q_{\max}]$, și se păstrează soluția fezabilă cea mai apropiată
+de țintă. Brațul execută astfel o mișcare validă, apropiindu-se cât poate de linia
+cerută, chiar dacă vârful nu atinge strict punctul.
+
+\needspace{7\baselineskip}
+\section{Implementarea în Simulink}
+
+Modelul de control al robotului real este \texttt{so101\_manual.slx}. Lanțul de
+semnale este următorul:
+
+\begin{enumerate}
+  \item intrarea carteziană $(X, Y, Z, \varphi, \psi)$ intră în blocul MGI, care
+        produce cele cinci unghiuri de articulație;
+  \item unghiurile sunt convertite în poziții de servomotor (ticks) și saturate pe
+        fiecare articulație (Fig.~\ref{fig:conversie});
+  \item vectorul de șase comenzi este trimis blocului \texttt{MATLAB System}, care
+        vorbește protocolul Feetech STS3215 la un pas de $0{,}15$~s (circa
+        $6{,}7$~Hz); pozițiile citite înapoi trec prin MGD și sunt afișate.
+\end{enumerate}
+
+\begin{figure}[h]
+  \centering
+  \begin{tikzpicture}[
+      >={Stealth[length=2mm]},
+      blk/.style={draw, rounded corners=2pt, align=center, font=\small\sffamily,
+                  minimum height=11mm, inner xsep=4pt, fill=white},
+      ar/.style={->, thick, color=utcngrey},
+      lbl/.style={font=\scriptsize\sffamily, color=utcngrey}
+    ]
+    \node[blk] (mgi) {MGI\\[1pt]{\scriptsize $(X,Y,Z,\varphi,\psi)\to q_{1..5}$}};
+    \node[blk, right=9mm of mgi] (conv) {rad $\to$ ticks\\[1pt]{\scriptsize + saturare}};
+    \node[blk, right=9mm of conv] (drv) {MATLAB System\\[1pt]{\scriptsize driver Feetech}};
+    \node[blk, right=9mm of drv] (arm) {\textbf{SO-101}};
+    \node[blk, below=12mm of arm] (mgd) {MGD};
+    \node[blk, below=12mm of drv, xshift=4mm] (scope) {scope / log};
+
+    \draw[ar] (mgi) -- node[lbl, above] {$q$} (conv);
+    \draw[ar] (conv) -- node[lbl, above] {6 ticks} (drv);
+    \draw[ar] (drv) -- node[lbl, above] {serial} (arm);
+    \draw[ar] (arm) -- node[lbl, right] {citire} (mgd);
+    \draw[ar] (mgd) -- node[lbl, below] {$P,\varphi,\psi$} (scope);
+  \end{tikzpicture}
+  \caption{Lanțul de control din \texttt{so101\_manual.slx}: MGI $\rightarrow$ conversie
+  și saturare $\rightarrow$ driver $\rightarrow$ braț, cu MGD pe reacție.}
+  \label{fig:lant}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../images/simulink-conversion.png}
+  \caption{Conversia unghi $\rightarrow$ ticks cu saturare pe fiecare articulație,
+  așa cum apare în \texttt{so101\_manual.slx}.}
+  \label{fig:conversie}
+\end{figure}
+
+Conversia folosită este
+\[
+n_1 = 3072 - \frac{4096}{2\pi}\,q_1, \qquad
+n_i = 2048 - \frac{4096}{2\pi}\,q_i \quad (i = 2 \ldots 5), \qquad
+n_{gr} = 1930{,}9 + \frac{q_{gr}}{0{,}0015737},
+\]
+unde $4096$ ticks corespund unei rotații complete, iar $2048$ este poziția de mijloc.
+La bază, $3072 = 2048 + 1024$ adaugă rotația de $90^\circ$ dintre sistemul modelului
+și cel al robotului. Semnul negativ apare pentru că motoarele sunt montate în opoziție
+față de convenția din modelul cinematic.
+
+\textbf{Funcția de control (implementarea MGI).} Funcția rulează în blocul
+\texttt{MATLAB Function} la fiecare pas de $0{,}15$~s și aplică următoarea
+strategie:
+
+\begin{enumerate}
+  \item \textbf{Soluție analitică, nu iterativă.} Pentru ținte normale, MGI este
+        rezolvat în formă închisă (decuplare cinematică și teorema cosinusului),
+        fără gradient și fără iterații; de aceea răspunsul este instantaneu și
+        determinist.
+  \item \textbf{Țintă imposibilă.} Dacă $\vec{P}_4$ iese din spațiul de lucru sau
+        un unghi depășește limitele, funcția nu se blochează: limitează fiecare
+        unghi la $[q_{\min}, q_{\max}]$ și păstrează soluția fezabilă cea mai
+        apropiată, deci brațul se apropie cât poate de linia cerută, fără eroare.
+  \item \textbf{Orientare.} Dacă $\varphi$ cerut nu este fezabil, se caută abateri
+        discrete ($0$, $\pm0{,}1$, \dots, $\pm1{,}5$~rad) și se alege soluția cea
+        mai apropiată de unghiurile anterioare, ca mișcarea să fie continuă.
+  \item \textbf{Filtrare și stare.} Poziția și viteza vârfului trec printr-un
+        filtru S-curve ($\omega_n = 4{,}5$, $\zeta = 1$, $0{,}5$~m/s și
+        $2$~rad/s), iar funcția păstrează între apeluri poziția filtrată și
+        unghiurile anterioare.
+\end{enumerate}
+
+La ieșire, unghiurile se negază ($q_{\text{servo}} = -q_{\text{MGD}}$), pentru
+convenția motoarelor.
+
+\textbf{Conectarea serială.} După MGI și conversie, blocul \texttt{MATLAB System}
+deschide portul serial al adaptorului CH340 (detectat automat) și, la fiecare
+$0{,}15$~s, scrie prin \emph{sync write} (comanda \texttt{0x83}) pozițiile țintă
+ale celor șase motoare Feetech STS3215 și citește înapoi \emph{Present\_Position}
+(adresa 56), pentru reacție. La conectare, gripperului i se scriu limite de
+protecție (cuplu și curent la $50\%$), ca să nu strivească în opritoare.
+
+\textbf{Biblioteci și viteză.} Blocul MuJoCo din simulare este o bibliotecă
+compilată în C/C++ (DLL-urile din \texttt{mujoco\_blockset}), apelată direct din
+Simulink, iar buclele critice de timp rulează în cod compilat, nu în MATLAB
+interpretat. Pe magistrală, cele șase motoare sunt scrise cu un singur pachet
+\emph{sync write}, ceea ce reduce numărul de tranzacții și permite funcționarea în
+timp real la circa $6{,}7$~Hz.
+
+\section{Validarea în MuJoCo (doar emulare)}
+
+MuJoCo a fost folosit exclusiv ca emulare, pentru verificarea comenzilor înainte de
+robot. Scopul proiectului și modelul de referință rămân \texttt{so101\_manual.slx},
+adică robotul fizic; emularea nu înlocuiește testarea pe hardware. Blocul MuJoCo
+este o bibliotecă compilată în C/C++, cu DLL-urile ei, apelată din Simulink.
+Fișierele XML ale
+producătorului nu au fost modificate: pentru marcajul vârfului efectorului s-au
+folosit copii separate (\texttt{scene\_sim\_marked.xml}), astfel încât modelul
+calibrat din \emph{menagerie} să rămână intact.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../images/simulink-mujoco.png}
+  \caption{\texttt{so101\_mujoco.slx}: aceleași intrări carteziene, cu brațul simulat
+  în MuJoCo și slidere pentru $X$, $Y$, $Z$, $\varphi$ și $\psi$.}
+  \label{fig:mujoco}
+\end{figure}
+
+Pentru ca simularea să ruleze vizual în timp real s-a folosit un pas fix discret de
+$0{,}05$~s împreună cu un bloc de \emph{pacing} (S-Function), nu solverul \texttt{ode4}:
+integrarea continuă peste blocul discret al MuJoCo introducea întârzieri în articulații
+(erori de până la $21$~mm la vârf).
+
+\section{Probleme identificate și soluții}
+
+\begin{itemize}
+  \item \textbf{Convenția de coordonate.} Modelul din document și robotul real
+        folosesc sisteme de coordonate diferite. Trecerea cere o rotație de $90^\circ$
+        în jurul axei verticale și schimbarea semnului unghiurilor
+        ($q_{\text{servo}} = -q_{\text{MGD}}$). Fără această corecție, modificarea unei
+        singure coordonate (de exemplu $X$) mișca și celelalte axe, iar vârful nu
+        ajungea în punctul comandat.
+  \item \textbf{Orientarea gripperului.} Cu $\varphi = -90^\circ$ (gripperul în jos),
+        zona accesibilă lateral era foarte mică. S-a adăugat în MGI o căutare automată
+        a orientării: dacă $\varphi$ cerut nu este fezabil, se încearcă abateri de
+        până la $\pm1{,}5$~rad și se păstrează soluția cea mai apropiată de poziția
+        anterioară.
+  \item \textbf{Limitele articulațiilor.} Existau trei straturi de limitare: EEPROM-ul
+        servomotoarelor, saturatoarele din Simulink și \texttt{robot\_profile.json}.
+        Ultimul tăia comenzile fără să fie evident (brațul „rămânea în dreapta”);
+        toate au fost aduse la valorile măsurate pe fiecare articulație.
+\end{itemize}
+
+\needspace{7\baselineskip}
+\section{Rezultate pe robotul fizic}
+
+Modelul a fost rulat pe brațul real, cu comenzi date direct din Simulink. Baleiajul
+articulației \texttt{shoulder\_pan} acoperă $1385 \leftrightarrow 2711$ ticks
+(aproximativ $117^\circ$), iar pentru o țintă la $Y = 0{,}30$~m vârful a ajuns la
+$(0{,}224;\ 0{,}288;\ 0{,}030)$~m. Gripperul primește la conectare limite de
+protecție (cuplu și curent la $50\%$), ca să nu strivească în opritoare.
+
+\needspace{7\baselineskip}
+\section{Limitări și pași următori}
+
+\begin{itemize}
+  \item Sub acțiunea gravitației, vârful coboară cu $1$--$2$~cm față de poziția
+        comandată, iar cotul rămâne cu o eroare de regim staționar de aproximativ
+        $17^\circ$; se poate compensa printr-un termen de compensare a gravitației
+        sau un integrator pe poziție.
+  \item Rata de actualizare este limitată la circa $6{,}7$~Hz de adaptorul USB-serial
+        CH340; un adaptor FTDI ar permite aproximativ $50$~Hz.
+\end{itemize}
+
+\section{Concluzie}
+
+Parcursul a acoperit întregul lanț: model cinematic propriu, implementare în Simulink
+pentru robotul real, verificare în emularea MuJoCo fără modificarea modelului
+producătorului, calibrare și testare pe hardware. Brațul execută acum comenzi carteziene din model și
+ajunge în punctele cerute, cu limitările fizice cunoscute și documentate.
+
+\end{document}

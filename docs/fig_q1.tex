@@ -1,0 +1,66 @@
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[scale=1.25, line cap=round, line join=round, font=\small, >=Stealth]
+    \tikzset{
+        axX/.style={->, red!85!black, thick},
+        axY/.style={->, green!60!black, thick},
+        helpLine/.style={dashed, gray!65, thin}
+    }
+
+    \coordinate (O0) at (0, 0);
+    \coordinate (O1) at (1.3, 0);
+
+    \draw[axY] (O0) -- (0.95, 0) node[below, font=\tiny] {$y_0$};
+    \draw[axX] (O0) -- (0, -0.95) node[left, font=\tiny] {$x_0$};
+    \draw[blue!85!black, thick, fill=white] (O0) circle (0.11);
+    \fill[blue!85!black] (O0) circle (0.035);
+    \node[above left, font=\tiny, blue!85!black] at (-0.06, 0.08) {$z_0 \odot$};
+    \node[above, font=\scriptsize] at (0, 0.25) {Bază ($O_0$)};
+
+    \draw[very thick] (O0) -- (O1) node[midway, below, font=\scriptsize] {$L_0$};
+
+    \draw[thick, fill=white] (O1) circle (0.25);
+    \draw[blue!85!black, thick, fill=white] (O1) circle (0.09);
+    \fill[blue!85!black] (O1) circle (0.03);
+    \node[below right, font=\scriptsize] at (1.42, -0.22) {$O_1$ ($z_1 \odot$)};
+
+    \draw[helpLine] (O1) -- (6.2, 0) node[right, font=\tiny, gray!80!black] {$q_1 = 0$};
+
+    \def\angQ{34}
+    \coordinate (O2) at ($(O1) + (\angQ:1.1)$);
+    \coordinate (O3) at ($(O2) + (\angQ:1.3)$);
+    \coordinate (O4) at ($(O3) + (\angQ:1.8)$);
+    \coordinate (PyProj) at ($(O1) + ({4.2*cos(\angQ)}, 0)$);
+
+    \draw[->, blue!85!black, thick] ($(O1) + (0:1.25)$) arc (0:\angQ:1.25)
+        node[midway, right, font=\scriptsize, xshift=2pt] {$\mathbf{q_1}$};
+
+    \draw[very thick] (O1) -- (O2) node[midway, sloped, above, font=\scriptsize] {$L_2$};
+    \draw[very thick] (O2) -- (O3) node[midway, sloped, above, font=\scriptsize] {$L_5$};
+    \draw[very thick] (O3) -- (O4) node[midway, sloped, above, font=\scriptsize] {$L_6$};
+
+    \fill[black] (O2) circle (0.055) node[below right, font=\tiny, yshift=1pt] {$O_2$};
+    \fill[black] (O3) circle (0.055) node[below right, font=\tiny, yshift=1pt] {$O_3$};
+    \fill[red!85!black] (O4) circle (0.065) node[above right, font=\scriptsize] {$O_4 \, (P_{4x}, P_{4y})$};
+
+    \draw[thick, green!55!black] (O1) -- (PyProj)
+        node[midway, below, font=\scriptsize, yshift=-2pt] {$P_{4y} - L_0 = R_4\cos q_1$};
+
+    \draw[thick, red!80!black] (PyProj) -- (O4)
+        node[midway, right, font=\scriptsize, xshift=2pt] {$-P_{4x} = R_4\sin q_1$};
+
+    \draw[gray!80!black] ($(PyProj) + (-0.18, 0)$) -- ($(PyProj) + (-0.18, 0.18)$) -- ($(PyProj) + (0, 0.18)$);
+
+    \draw[helpLine] (O0) -- (0, -1.35);
+    \draw[helpLine] (PyProj) -- ($(PyProj) + (0, -1.35)$);
+    \draw[<->, gray!80!black] (0, -1.25) -- ($(PyProj) + (0, -1.25)$)
+        node[midway, fill=white, font=\scriptsize] {$P_{4y}$};
+
+    \node[draw=gray!50, fill=white, rounded corners=2pt, align=left, font=\scriptsize] at (1.55, 2.75) {
+        $\tan q_1 = \dfrac{-P_{4x}}{P_{4y} - L_0} \implies \mathbf{q_1 = \mathrm{atan2}(-P_{4x},\; P_{4y} - L_0)}$ \\[4pt]
+        {\tiny (Calculat din poziția articulației $O_4$, independentă de $q_4, q_5$)}
+    };
+\end{tikzpicture}
+\caption{Proiecția în planul orizontal $X_0 Y_0$ pentru determinarea coordonatei $q_1$.}
+\label{fig:q1}
+\end{figure}

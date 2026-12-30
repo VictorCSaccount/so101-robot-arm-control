@@ -1,6 +1,6 @@
-# SO-101 Robot Arm Control in Simulink
+# SO-101 Robot Arm: Serial Control with a Geometric Inverse Model
 
-Moves a 5-joint SO-101 arm and its gripper to a position given in metres, on the real arm or in a MuJoCo simulation.
+MATLAB and Simulink code that moves a 5-joint SO-101 arm and its gripper to a position given in metres, on the real arm or in a MuJoCo simulation.
 
 Team project for a robotics course at the Technical University of Cluj-Napoca, 2026. I did most of the technical work.
 
@@ -55,24 +55,36 @@ Commands were checked in MuJoCo before running them on the real arm. The simulat
 - The real arm reaches its targets, but sags 1 to 2 cm under its own weight. The servos have no gravity compensation.
 - The USB adapter limits the control rate to about 6.7 Hz.
 
+## Use it
+
+Clone the repository and open the folder in MATLAB. No compiler is needed. The models were last saved in MATLAB R2026b.
+
+**Real arm, from a script** (`robot/example_move.m`):
+
+```matlab
+targets = so101_targets(0, 0.30, 0.10);   % x, y, z in metres
+arm = so101_arm("auto");                  % finds the serial port
+arm.torqueOn();
+arm.moveTo(targets, 300);
+```
+
+Set `dryRun = false` in the example to move the arm. The joint limits and the base offset in `robot/` were measured on our arm, so check them against yours first. Keep the area clear and hold the arm before releasing the motors.
+
+**Real arm, from Simulink:** open `robot/so101_manual.slx` from the `robot` folder and press Run. The arm moves to the stored targets at start.
+
+**Simulation:** open `simulation/so101_mujoco.slx` from the `simulation` folder and press Run. The compiled MuJoCo block for 64-bit Windows is included.
+
 ## Files
 
 | Folder | Contents |
 |---|---|
-| `kinematics/` | Forward (`MGD_SO101.m`) and inverse (`MGI_SO101.m`) models |
-| `robot/` | Servo driver, port detection and Simulink models for the real arm |
-| `simulation/` | MuJoCo model of the arm and its Simulink model |
-
-## Run it
-
-**Simulation:** download the [MuJoCo Simulink Blockset](https://github.com/mathworks-robotics/mujoco-simulink-blockset) for your system. Put it in `simulation/mujoco_blockset`, so that its `blocks` folder is directly inside. Then open `so101_mujoco.slx` from the `simulation` folder and press Run.
-
-**Real arm:** connect it over USB, open `robot/so101_manual.slx` from the `robot` folder and press Run. The serial port is found automatically. The arm moves to the stored targets at start, so keep the area clear.
-
-The models were last saved in MATLAB R2026b.
+| `kinematics/` | Forward (`MGD_SO101.m`) and inverse (`MGI_SO101.m`) geometric models |
+| `robot/` | Serial driver, port detection, example and Simulink models for the real arm |
+| `simulation/` | MuJoCo model of the arm, its Simulink model and the compiled C++ block |
+| `docs/` | Full derivation of the model in Romanian, [PDF](docs/geometric-model.pdf) and LaTeX source |
 
 ## Credits
 
-The 3D model in `simulation/menagerie` comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), under its Apache 2.0 licence. I added markers to it.
+The 3D model in `simulation/menagerie` comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), under its Apache 2.0 licence. The copies ending in `_marked` add a marker at the gripper tip. The MuJoCo block is the [MuJoCo Simulink Blockset](https://github.com/mathworks-robotics/mujoco-simulink-blockset) by MathWorks; see its [licences](simulation/mujoco_blockset/README.md).
 
 **Victor-Samuel Cîmpean**

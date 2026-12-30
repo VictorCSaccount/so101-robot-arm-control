@@ -1,0 +1,124 @@
+% Definirea simbolurilor STAS pentru ambele vederi
+\tikzset{
+    rot_v/.pic={
+        \draw[thick, fill=white] (-0.16, -0.4) rectangle (0.16, 0.4);
+        \draw[thick] (0, -0.65) -- (0, 0.65);
+        \draw[->, >=Stealth, thick, blue!80!black] (-0.28, 0.55) arc (150:390:0.28 and 0.11);
+    },
+    rot_perp/.pic={
+        \draw[thick, fill=white] (0,0) circle (0.24);
+        \draw[thick, fill=white] (0,0) circle (0.08);
+        \draw[->, >=Stealth, thick, blue!80!black] (0.36, 0.12) arc (25:135:0.38);
+    },
+    rot_h/.pic={
+        \draw[thick, fill=white] (-0.4, -0.16) rectangle (0.4, 0.16);
+        \draw[thick] (-0.65, 0) -- (0.65, 0);
+        \draw[->, >=Stealth, thick, blue!80!black] (0.48, 0.28) arc (120:-120:0.11 and 0.28);
+    },
+    rot_front_dot/.pic={
+        \draw[thick, fill=white] (0,0) circle (0.22);
+        \fill (0,0) circle (0.06);
+        \draw[->, >=Stealth, thick, blue!80!black] (0.32, -0.1) arc (-20:200:0.33);
+    },
+    efector_lat/.pic={
+        \draw[very thick] (0.25, 0.2) -- (0, 0.2) -- (0, -0.2) -- (0.25, -0.2);
+    },
+    efector_front/.pic={
+        \draw[very thick] (-0.22, 0.15) -- (-0.22, -0.15) -- (0.22, -0.15) -- (0.22, 0.15);
+    }
+}
+
+\begin{figure}[h!]
+\centering
+\resizebox{0.92\linewidth}{!}{\begin{tikzpicture}[scale=1.0, line cap=round, line join=round, font=\small]
+
+    % 1. VEDERE LATERALA (Planul Y-Z)
+    \begin{scope}[xshift=0cm]
+        \node[font=\bfseries] at (3.2, 7.6) {a) Vedere laterală (Planul Y--Z)};
+
+        \draw[very thick] (-0.6, 0) -- (0.6, 0);
+        \node[below, font=\scriptsize] at (0, -0.05) {Bază ($O_0$)};
+
+        \draw[thick] (0, 0) -- (0, 0.5) -- (0.7, 0.5) -- (0.7, 0.9);
+        \node[below, font=\scriptsize] at (0.35, 0.5) {$L_0$};
+        \node[right, font=\scriptsize] at (0.7, 0.7) {$L_1$};
+
+        \pic at (0.7, 1.55) {rot_v};
+        \node at (0.2, 2.05) {$\mathbf{q_1}$};
+
+        \draw[thick] (0.7, 2.2) -- (0.7, 2.6) -- (1.4, 2.6) -- (1.4, 3.3);
+        \node[above, font=\scriptsize] at (1.05, 2.6) {$L_2$};
+        \node[right, font=\scriptsize] at (1.4, 2.95) {$L_3$};
+
+        \pic at (1.4, 3.54) {rot_perp};
+        \node at (0.9, 3.75) {$\mathbf{q_2}$};
+
+        \draw[thick] (1.4, 3.78) -- (1.4, 5.7) -- (2.1, 5.7);
+        \node[left, font=\scriptsize] at (1.4, 4.75) {$L_4$};
+        \node[below, font=\scriptsize] at (1.75, 5.7) {$L_5$};
+
+        \pic at (2.34, 5.7) {rot_perp};
+        \node at (2.34, 6.2) {$\mathbf{q_3}$};
+
+        \draw[thick] (2.58, 5.7) -- (4.4, 5.7);
+        \node[below, font=\scriptsize] at (3.49, 5.7) {$L_6$};
+
+        \pic at (4.64, 5.7) {rot_perp};
+        \node at (4.64, 6.2) {$\mathbf{q_4}$};
+
+        \draw[thick] (4.88, 5.7) -- (5.5, 5.7);
+        \node[below, font=\scriptsize] at (5.19, 5.7) {$L_7$};
+
+        \pic at (6.15, 5.7) {rot_h};
+        \node at (6.15, 6.2) {$\mathbf{q_5}$};
+
+        \draw[thick] (6.8, 5.7) -- (7.1, 5.7) -- (7.1, 5.4) -- (8.0, 5.4);
+        \node[left, font=\scriptsize] at (7.1, 5.55) {$L_8$};
+        \node[below, font=\scriptsize] at (7.55, 5.4) {$L_9$};
+
+        \pic at (8.0, 5.4) {efector_lat};
+    \end{scope}
+
+    % 2. VEDERE FRONTALA (Planul X-Z - privit din fata)
+    \begin{scope}[xshift=11.2cm]
+        \node[font=\bfseries] at (0, 7.6) {b) Vedere frontală (Planul X--Z)};
+
+        \draw[very thick] (-0.8, 0) -- (0.8, 0);
+        \node[below, font=\scriptsize] at (0, -0.05) {Bază ($O_0$)};
+
+        \draw[thick] (0, 0) -- (0, 0.9);
+        \node[right, font=\scriptsize] at (0, 0.45) {$L_1$};
+
+        \pic at (0, 1.55) {rot_v};
+        \node at (-0.5, 2.05) {$\mathbf{q_1}$};
+
+        \draw[thick] (0, 2.2) -- (0, 3.38);
+        \node[right, font=\scriptsize] at (0, 2.8) {$L_3$};
+
+        \pic at (0, 3.54) {rot_h};
+        \node at (-0.85, 3.54) {$\mathbf{q_2}$};
+
+        \draw[thick] (0, 3.70) -- (0, 5.54);
+        \node[right, font=\scriptsize] at (0, 4.6) {$L_4$};
+
+        \pic at (0, 5.7) {rot_h};
+        \node at (-0.85, 5.7) {$\mathbf{q_3}$};
+
+        \draw[thick, dashed] (0, 5.86) -- (0, 6.24);
+
+        \pic at (0, 6.4) {rot_h};
+        \node at (-0.85, 6.4) {$\mathbf{q_4}$};
+
+        \draw[thick] (0, 6.24) -- (0.9, 6.24) -- (0.9, 5.62);
+        \node[right, font=\scriptsize] at (0.9, 5.95) {$L_8$};
+
+        \pic at (0.9, 5.4) {rot_front_dot};
+        \node at (1.45, 5.4) {$\mathbf{q_5}$};
+
+        \pic at (0.9, 4.95) {efector_front};
+    \end{scope}
+
+\end{tikzpicture}}
+\caption{Schema cinematică a manipulatorului cu 5 grade de libertate (configurație 5R) în dublă proiecție ortogonală.}
+\label{fig:schema}
+\end{figure}

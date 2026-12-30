@@ -1,0 +1,129 @@
+\begin{figure}[h!]
+\centering
+\resizebox{0.88\linewidth}{!}{\begin{tikzpicture}[scale=1.05, line cap=round, line join=round, font=\small, >=Stealth]
+    \tikzset{
+        axY/.style={->, green!60!black, thick},
+        axZ/.style={->, blue!85!black, thick},
+        helpLine/.style={dashed, gray!65, thin}
+    }
+
+    \coordinate (O0) at (0, 0);
+    \coordinate (O1) at (1.1, 0.95);
+    \coordinate (O2) at (2.1, 2.05);
+
+    \draw[very thick] (-0.45, 0) -- (0.45, 0);
+    \draw[axY] (O0) -- (1.15, 0) node[below, font=\tiny] {$r$ (plan $Y_0$ rotit)};
+    \draw[axZ] (O0) -- (0, 0.95) node[left, font=\tiny] {$z_0$};
+
+    \draw[thick] (0, 0) -- (0, 0.42) -- (1.1, 0.42) -- (1.1, 1.45) -- (2.1, 1.45) -- (2.1, 2.05);
+    \node[below, font=\scriptsize] at (0.55, 0.40) {$L_0$};
+    \node[right, font=\scriptsize] at (1.12, 0.56) {$L_1$};
+    \node[below, font=\scriptsize] at (1.60, 1.43) {$L_2$};
+    \node[right, font=\scriptsize] at (2.12, 1.75) {$L_3$};
+
+    \draw[thick, fill=white] (0.98, 0.75) rectangle (1.22, 1.15);
+    \node[right, font=\scriptsize] at (1.24, 0.95) {$q_1$};
+
+    \draw[helpLine] (1.1, 1.15) -- (1.1, 2.05) -- (O2);
+    \node[above, font=\tiny, gray!80!black] at (1.58, 2.07) {$L_2$};
+
+    \def\angBeta{63.4}
+    \def\angQtwo{12}
+    \def\angAtwo{\angBeta+\angQtwo}
+    \def\angQthree{35}
+    \def\angThetathree{\angQthree-\angBeta}
+    \def\angAthree{\angAtwo+\angThetathree}
+
+    \coordinate (O3) at ($(O2) + (\angAtwo:2.68)$);
+    \coordinate (Cot2) at ($(O2) + (\angAtwo+26.6:2.40)$);
+    \coordinate (O4) at ($(O3) + (\angAthree:2.95)$);
+
+    \draw[helpLine] (O2) -- (6.5, 2.05) node[below, font=\tiny, gray!80!black] {Orizontala $O_2$};
+
+    \draw[thick, gray!80!black] (O2) -- (Cot2) node[midway, left, font=\scriptsize, black] {$L_4$};
+    \draw[thick, gray!80!black] (Cot2) -- (O3) node[midway, above left, font=\scriptsize, black] {$L_5$};
+
+    \draw[very thick, blue!80!black] (O2) -- (O3)
+        node[midway, sloped, above, font=\scriptsize, yshift=1pt] {$a_2 = \sqrt{L_4^2 + L_5^2}$};
+
+    \draw[very thick, red!80!black] (O3) -- (O4)
+        node[sloped, above, font=\scriptsize, yshift=1pt, pos=0.677326] {$a_3 = L_6$};
+
+    \draw[very thick, green!55!black] (O2) -- (O4)
+        node[midway, sloped, below, font=\scriptsize, yshift=-1pt] {$D = \sqrt{r_4^2 + h_4^2}$};
+
+    \draw[->, blue!85!black] ($(O2) + (0:0.95)$) arc (0:\angAtwo:0.95);
+    \node[font=\scriptsize, blue!85!black] at ($(O2) + (38:1.45)$) {$\beta + q_2$};
+
+    \draw[->, green!55!black] ($(O2) + (0:1.85)$) arc (0:60.5:1.85);
+    \node[font=\scriptsize, green!55!black] at ($(O2) + (28:2.10)$) {$\gamma$};
+
+    \draw[helpLine] (O3) -- ($(O3)!-0.45!(O2)$);
+    \draw[->, red!85!black] ($(O3) + (\angAtwo:0.65)$) arc (\angAtwo:\angAthree:0.65);
+    \node[font=\scriptsize, red!85!black] at ($(O3) + (61:1.25)+(-0.8,-0.19)$) {$\theta_3 = q_3 - \beta$};
+
+    \draw[helpLine] (O4) -- (4.77, 2.05);
+    \draw[<->, gray!80!black] (2.1, 1.82) -- (4.77, 1.82) node[midway, fill=white, font=\scriptsize] {$r_4$};
+    \draw[<->, gray!80!black] (4.95, 2.05) -- (4.95, 6.80) node[midway, right, font=\scriptsize] {$h_4$};
+
+    \def\angQfour{22}
+    \def\angTot{\angAthree+\angQfour}
+
+    \draw[helpLine] (O4) -- ($(O4) + (\angAthree:2.1)$)
+        node[right, font=\tiny, gray!80!black] {$q_4 = 0$};
+
+    \coordinate (C5_in)  at ($(O4) + (\angTot:1.05)$);
+    \coordinate (C5_out) at ($(O4) + (\angTot:1.95)$);
+    \coordinate (Colt)   at ($(O4) + (\angTot:2.85)$);
+    \coordinate (O6)     at ($(Colt) + (\angTot-90:0.85)$);
+
+    \draw[very thick] (O4) -- (C5_in)
+        node[midway, sloped, above, font=\scriptsize, yshift=1pt] {$L_7$};
+
+    \begin{scope}[shift={(C5_in)}, rotate={\angTot}]
+        \draw[thick, fill=white] (0, -0.16) rectangle (0.90, 0.16);
+        \node[font=\scriptsize] at (0.45, 0) {$q_5$};
+    \end{scope}
+
+    \draw[very thick] (C5_out) -- (Colt) -- (O6);
+    \node[sloped, above, font=\scriptsize, yshift=1pt] at ($(C5_out)!0.5!(Colt)$) {$L_9$};
+    \node[below right, font=\scriptsize, xshift=1pt] at ($(Colt)!0.5!(O6)$) {$L_8$};
+
+    \begin{scope}[shift={(O6)}, rotate={\angTot}]
+        \draw[very thick] (0, -0.2) -- (0, 0.2);
+        \draw[very thick] (0, 0.2) -- (0.32, 0.2);
+        \draw[very thick] (0, -0.2) -- (0.32, -0.2);
+    \end{scope}
+
+    \draw[axY] (O6) -- ($(O6) + (\angTot:0.95)$) node[right, font=\tiny] {$\vec{y}_{ef}$};
+    \draw[axZ] (O6) -- ($(O6) + (\angTot+90:0.95)$) node[above left, font=\tiny] {$\vec{z}_{ef}$};
+
+    \draw[->, blue!85!black, thick, densely dashed] (O6) -- (Colt)
+        node[left, font=\scriptsize, xshift=-2pt, pos=1.241207] {$+L_8 \vec{z}_{ef}$};
+
+    \coordinate (Colt_dn) at ($(Colt) + (\angTot-90:0.45)$);
+    \coordinate (O4_dn)   at ($(O4) + (\angTot-90:0.45)$);
+    \draw[helpLine] (Colt) -- (Colt_dn);
+    \draw[helpLine] (O4) -- (O4_dn);
+    \draw[->, green!60!black, thick, densely dashed] (Colt_dn) -- (O4_dn)
+        node[sloped, below=35pt, font=\scriptsize, yshift=-1pt, pos=0.039206] {$-(L_7 + L_9)\vec{y}_{ef}$};
+
+    \draw[->, blue!85!black, thick] ($(O4) + (\angAthree:1.25)$) arc (\angAthree:\angTot:1.25)
+        node[midway, right, font=\scriptsize, xshift=2pt] {$\mathbf{q_4}$};
+
+    \draw[thick, fill=white] (O2) circle (0.13) node[below left, font=\scriptsize, xshift=-2pt] {$O_2$};
+    \draw[thick, fill=white] (O3) circle (0.13) node[above left, font=\scriptsize, xshift=-2pt, yshift=2pt] {$O_3$};
+    \draw[thick, fill=white] (O4) circle (0.14) node[left, font=\scriptsize, xshift=-4pt, yshift=2pt] {$O_4(r_4, h_4)$};
+    \fill[black] (O6) circle (0.055) node[below right, font=\scriptsize, xshift=2pt] {$O_6(P)$};
+
+    \node[draw=gray!50, fill=white, rounded corners=2pt, align=left, font=\scriptsize] at (8.45, 3.25) {
+        $\vec{P}_4 = \vec{P} - (L_7 + L_9)\vec{y}_{ef} + L_8 \vec{z}_{ef}$ \\[4pt]
+        $\beta = \mathrm{atan2}(L_4, L_5), \quad \gamma = \mathrm{atan2}(h_4, r_4)$ \\[4pt]
+        $c_{\theta_3} = \dfrac{r_4^2 + h_4^2 - a_2^2 - a_3^2}{2 a_2 a_3}, \quad \mathbf{q_3 = \theta_3 + \beta}$ \\[5pt]
+        $\mathbf{q_2 = \gamma - \mathrm{atan2}(a_3 s_{\theta_3},\; a_2 + a_3 c_{\theta_3}) - \beta}$ \\[4pt]
+        $(q_4, q_5) \text{ extrase din } R_1 = R_z(q_1)^T R_{\text{dorit}}$
+    };
+\end{tikzpicture}}
+\caption{Decuplarea cinematică și rezolvarea geometrică în planul vertical al brațului ($q_2, q_3, q_4$).}
+\label{fig:mgi}
+\end{figure}
